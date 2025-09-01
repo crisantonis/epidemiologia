@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - Sistema de Epidemiología</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="login-container" class="container">
+        <div class="login-form">
+            <h1>🔬 Sistema de Epidemiología</h1>
+            <h2>Panel de Administración</h2>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Usuario:</label>
+                    <input type="text" id="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Contraseña:</label>
+                    <input type="password" id="password" required>
+                </div>
+                
+                <button type="submit">Ingresar</button>
+                <p id="login-error" class="error-message"></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="container" style="display: none;">
+        <header>
+            <h1>🔬 Panel de Administración - Epidemiología</h1>
+            <div class="header-actions">
+                <span id="user-info">Bienvenido, <span id="username-display"></span></span>
+                <button onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <nav class="admin-nav">
+            <button class="nav-btn active" onclick="showSection('dashboard')">📊 Dashboard</button>
+            <button class="nav-btn" onclick="showSection('casas')">🏠 Registro de Casas</button>
+            <button class="nav-btn" onclick="showSection('inspectores')">👥 Gestión de Inspectores</button>
+            <button class="nav-btn" onclick="showSection('estadisticas')">📈 Estadísticas</button>
+        </nav>
+
+        <!-- Sección: Dashboard -->
+        <section id="dashboard-section" class="section active">
+            <h2>Dashboard General</h2>
+            <div class="stats-cards">
+                <div class="card">
+                    <h3>Total de Casas</h3>
+                    <p id="total-casas">0</p>
+                </div>
+                <div class="card">
+                    <h3>Depósitos Inspeccionados</h3>
+                    <p id="total-depositos">0</p>
+                </div>
+                <div class="card">
+                    <h3>Casas Abiertas</h3>
+                    <p id="casas-abiertas">0</p>
+                </div>
+                <div class="card">
+                    <h3>Casas Cerradas</h3>
+                    <p id="casas-cerradas">0</p>
+                </div>
+                <div class="card">
+                    <h3>Casas Renuentes</h3>
+                    <p id="casas-renuentes">0</p>
+                </div>
+            </div>
+
+            <div class="charts">
+                <div class="chart-container">
+                    <canvas id="estadoCasaChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="inspectorChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección: Gestión de Casas -->
+        <section id="casas-section" class="section">
+            <h2>🏠 Registro de Casas</h2>
+            
+            <div class="filters">
+                <input type="date" id="fecha-inicio">
+                <input type="date" id="fecha-fin">
+                <select id="filtro-inspector">
+                    <option value="">Todos los inspectores</option>
+                </select>
+                <button onclick="filtrarCasas()">Filtrar</button>
+                <button onclick="exportarDatos()">📊 Exportar</button>
+            </div>
+
+            <div class="data-table">
+                <table id="tabla-casas">
+                    <thead>
+                        <tr>
+                            <th>N° Casa</th>
+                            <th>Jefe de Familia</th>
+                            <th>Habitantes</th>
+                            <th>Estado</th>
+                            <th>Depósitos</th>
+                            <th>Inspector</th>
+                            <th>Fecha Visita</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Sección: Gestión de Inspectores -->
+        <section id="inspectores-section" class="section">
+            <h2>👥 Gestión de Inspectores</h2>
+            
+            <div class="form-container">
+                <h3>Agregar Nuevo Inspector</h3>
+                <form id="form-inspector">
+                    <div class="form-row">
+                        <input type="text" id="inspector-nombre" placeholder="Nombre completo" required>
+                        <input type="text" id="inspector-cedula" placeholder="Cédula" required>
+                    </div>
+                    <div class="form-row">
+                        <input type="tel" id="inspector-telefono" placeholder="Teléfono" required>
+                        <input type="text" id="inspector-usuario" placeholder="Usuario" required>
+                    </div>
+                    <div class="form-row">
+                        <input type="password" id="inspector-password" placeholder="Contraseña" required>
+                        <button type="submit">➕ Agregar Inspector</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="data-table">
+                <table id="tabla-inspectores">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Cédula</th>
+                            <th>Teléfono</th>
+                            <th>Usuario</th>
+                            <th>Estado</th>
+                            <th>Fecha Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Sección: Estadísticas -->
+        <section id="estadisticas-section" class="section">
+            <h2>📈 Reportes y Estadísticas</h2>
+            
+            <div class="report-actions">
+                <button onclick="generarReporteDiario()">📅 Reporte Diario</button>
+                <button onclick="generarReporteMensual()">📋 Reporte Mensual</button>
+                <button onclick="generarReporteInspectores()">👥 Reporte por Inspector</button>
+            </div>
+
+            <div class="charts-full">
+                <div class="chart-container">
+                    <canvas id="reporteChart"></canvas>
+                </div>
+            </div>
+
+            <div id="reporte-data" class="report-data"></div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
